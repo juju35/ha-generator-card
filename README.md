@@ -14,10 +14,13 @@
 
 <p align="center">
   <a href="https://www.home-assistant.io/integrations/rehlko/"><img src="https://raw.githubusercontent.com/juju35/ha-generator-card/main/images/rehlko.png" alt="Rehlko" height="48"></a>&nbsp;&nbsp;
-  <a href="https://github.com/binarydev/ha-generac"><img src="https://raw.githubusercontent.com/juju35/ha-generator-card/main/images/generac.png" alt="Generac" height="48"></a>
+  <a href="https://github.com/binarydev/ha-generac"><img src="https://raw.githubusercontent.com/juju35/ha-generator-card/main/images/generac.png" alt="Generac" height="48"></a>&nbsp;&nbsp;
+  <a href="https://esphome.io"><img src="https://raw.githubusercontent.com/juju35/ha-generator-card/main/images/esphome.png" alt="ESPHome" height="48"></a>
 </p>
 
 The backup generator, illustrated. At rest, the card answers one question: **would it start tonight?** During an outage, it shows where the power comes from, the load, and how long the fuel lasts.
+
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-generator-card&category=plugin)
 
 | Card | Type | What it shows |
 |---|---|---|
@@ -54,7 +57,7 @@ Any sensor can be used, by hand. These are found by themselves:
 | <img src="https://raw.githubusercontent.com/juju35/ha-generator-card/main/images/rehlko.png" alt="Rehlko" width="16"> | [Rehlko](https://www.home-assistant.io/integrations/rehlko/) (built in; Kohler generators) | The status, the grid, the load, the engine, the battery, the hours, the next test and the service |
 | <img src="https://raw.githubusercontent.com/juju35/ha-generator-card/main/images/generac.png" alt="Generac" width="16"> | [Generac](https://github.com/binarydev/ha-generac) | The status, the outage, the battery, the hours and the service |
 | | [Genmon](https://github.com/jgyates/genmon) (over MQTT) | The engine state, the grid voltage, the load, the fuel, the battery, the hours and the service |
-| | [ESPHome](https://www.home-assistant.io/integrations/esphome/), [MQTT](https://www.home-assistant.io/integrations/mqtt/) (built in) | Devices or entities named *generator*, *genset*, *groupe électrogène*, *Notstromaggregat*… |
+| <img src="https://raw.githubusercontent.com/juju35/ha-generator-card/main/images/esphome.png" alt="ESPHome" width="16"> | [ESPHome](https://www.home-assistant.io/integrations/esphome/), [MQTT](https://www.home-assistant.io/integrations/mqtt/) (built in) | Devices or entities named *generator*, *genset*, *groupe électrogène*, *Notstromaggregat*… |
 
 ## Prerequisites
 
@@ -145,17 +148,17 @@ type: custom:generator-mini-card
 | `consumption` | number |  | What an hour burns, in the same unit: the time left and the fuel used |
 | `fuel_price` | number |  | The price of a unit of fuel |
 | `fuel_low` | number | `25` | *Low fuel* from this level down (%) |
-| `fuel_left` | string | found | The time the fuel lasts, when a sensor gives it |
+| `fuel_left` | string | found | The time the fuel lasts, when a sensor gives it — **YAML only** |
 | `battery` | string | found | The starter battery's voltage |
 | `battery_low` | number | `12.2` | *Weak battery* under this voltage (V); not read while the engine runs |
-| `temperature` | string | found | The engine's or its heater's temperature |
+| `temperature` | string | found | The engine's or its heater's temperature — **YAML only** |
 | `hours` | string | found | The hour counter |
 | `service` | string | found | The next service: a date, or the hours left |
-| `next_test` | string | found | The next test |
+| `next_test` | string | found | The next test — **YAML only** |
 | `test`, `stop` | string | found | Buttons or scripts that start a test and stop the engine; `false` hides one |
 | `loads` | list |  | What the generator feeds: a power sensor, or an object (see below) |
-| `maintenance` | list |  | The parts to replace against the hour counter (YAML only, see below) |
-| `start_delay` | number | `60` | *Did not start* after this long without the engine (s) |
+| `maintenance` | list |  | The parts to replace against the hour counter (see below) — **YAML only** |
+| `start_delay` | number | `60` | *Did not start* after this long without the engine (s) — **YAML only** |
 | `title` | string | `Generator` | Card title |
 | `show_title` | boolean | `true` | Show the title |
 | `show_subtitle` | boolean | `true` | The line under the title |
@@ -184,6 +187,28 @@ Each item of `maintenance`:
 | `name`, `icon` | The part |
 | `every` | Replaced every so many hours |
 | `at` | The hour counter at the last replacement |
+
+### A notification
+
+The card only shows while it is open. For a message on the phone when the power is out and the generator stays still, an automation next to it, with your own entities:
+
+```yaml
+automation:
+  - alias: Generator did not start
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.grid_down
+        to: "on"
+        for: "00:02:00"
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.generator_running
+        state: "off"
+    actions:
+      - action: notify.notify
+        data:
+          message: "The power is out and the generator has not started"
+```
 
 ## Screenshots
 
