@@ -109,10 +109,11 @@ export const openServedPage = async (browser, { theme, width, icons = {}, script
   return page;
 };
 
-// Creates the card in the page, with `open` (a selector) clicked once rendered.
+// Creates the card in the page, with `open` (a selector) clicked once rendered (a section fed by the recorder
+// comes with its answer).
 export const mountCard = (page, { tag, hass, config, dark = false, open = null }) =>
   page.evaluate(
-    ({ tag, hass, config, dark, open }) => {
+    async ({ tag, hass, config, dark, open }) => {
       const el = document.createElement(tag);
       el.setConfig({ type: `custom:${tag}`, ...config });
       el.hass = {
@@ -123,6 +124,7 @@ export const mountCard = (page, { tag, hass, config, dark = false, open = null }
         ...(window.__ws ? { callWS: window.__ws } : {}),
       };
       document.getElementById("root").appendChild(el);
+      for (let i = 0; open && i < 50 && !el.shadowRoot.querySelector(open); i++) await new Promise((r) => setTimeout(r, 20));
       // A mouse click (detail 1), not a keyboard one: no focus ring left in the shot.
       if (open) el.shadowRoot.querySelector(open).dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true, detail: 1 }));
     },
