@@ -1,6 +1,6 @@
 {
   "name": "ha-generator-card",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Illustrated Lovelace card for a backup generator in Home Assistant: ready for an outage, fuel, tests, service, and the power flow during an outage.",
   "repository": {
     "type": "git",
